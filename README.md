@@ -21,6 +21,14 @@ python scripts/build_site.py              # 카드 → site/index.html
 python tests/test_validate.py && python tests/test_judge.py && python tests/test_site.py
 ```
 
+전 구간 검증(커밋 전):
+
+```bash
+python .claude/skills/verify/scripts/verify.py
+```
+
+종료 코드는 `0` 통과, `1` 실패, `2` 사람 확인 필요입니다. Claude Code에서는 `verify` 스킬이 이 검사를 실행합니다.
+
 ## 구조
 
 | 경로 | 역할 |
