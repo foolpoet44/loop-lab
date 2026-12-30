@@ -85,6 +85,9 @@ def main(ledger_dir=None, out_dir=None):
         return 1
     rules = load_rules()
     out.mkdir(parents=True, exist_ok=True)
+    # 지난 실행의 판정을 비운다. 안 그러면 원장에서 지운 행의 카드가 계속 뜬다.
+    for old in out.glob("WL-*.json"):
+        old.unlink()
     now = datetime.now(KST).isoformat(timespec="seconds")
     for f in sorted(ledger.glob("*.json")):
         row = json.loads(f.read_text(encoding="utf-8"))

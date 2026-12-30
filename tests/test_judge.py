@@ -2,6 +2,7 @@
 import copy
 import json
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -65,6 +66,19 @@ def main():
     r.append(check("판정에 규칙 ID와 세 질문의 근거가 있다",
                    all(v[k]["reason"] for k in ("can", "should", "may")) and bool(v["rule_id"]), True))
     r.append(check("판정기는 순수 함수(시각 없음)", "judged_at" in v, False))
+
+    # 원장에서 지운 행은 판정에서도 사라진다 (판정 파일이 아닌 것은 건드리지 않는다)
+    with tempfile.TemporaryDirectory() as tmp:
+        led, out = Path(tmp) / "ledger", Path(tmp) / "verdicts"
+        led.mkdir()
+        for w in (W1, W2):
+            (led / f"{w['id']}.json").write_text(json.dumps(w, ensure_ascii=False), encoding="utf-8")
+        judge.main(str(led), str(out))
+        (out / "memo.json").write_text("{}", encoding="utf-8")
+        (led / "WL-0002.json").unlink()
+        judge.main(str(led), str(out))
+        r.append(check("지운 행의 지난 판정은 남지 않는다",
+                       sorted(p.name for p in out.glob("*.json")), ["WL-0001.json", "memo.json"]))
     return 0 if all(r) else 1
 
 
