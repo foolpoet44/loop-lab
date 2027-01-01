@@ -1,4 +1,4 @@
 {
-  "WL-0001": { "verdict": "개별 설계", "rule_id": "R3" },
+  "WL-0001": { "verdict": "승인 조건부", "rule_id": "R4" },
   "WL-0002": { "verdict": "사람 주도 · AI 보조", "rule_id": "R2" }
 }
