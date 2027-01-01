@@ -1,0 +1,55 @@
+name: 카드 자동 배포
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - name: 전 구간 검증과 카드 생성
+        shell: bash
+        run: |
+          mkdir -p site
+          code=0
+          python .claude/skills/verify/scripts/verify.py --page site/index.html > verify.log 2>&1 || code=$?
+          cat verify.log
+          # 금칙어 목록은 CSP의 PC에만 둔다. 확인 항목이 그것 하나뿐일 때만 통과로 본다.
+          asks=$(grep -c '^\[확인\]' verify.log || true)
+          if [ "$code" = 2 ] && [ "$asks" = 1 ] && grep -q '^\[확인\] 금칙어 검사' verify.log; then
+            echo "::notice::금칙어 검사는 push 전에 PC에서 한다"
+            code=0
+          fi
+          exit "$code"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
