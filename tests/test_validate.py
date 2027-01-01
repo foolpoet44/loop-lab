@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import validate  # noqa: E402
 
-GOOD = json.loads((ROOT / "data" / "ledger" / "WL-0001.json").read_text(encoding="utf-8"))
+GOOD = json.loads((ROOT / "tests" / "fixtures" / "WL-0001.json").read_text(encoding="utf-8"))
 SCHEMA = json.loads((ROOT / "schema" / "ledger.schema.json").read_text(encoding="utf-8"))
 REQUIRED = SCHEMA["required"]
 TAG_REQUIRED = SCHEMA["properties"]["tags"]["required"]

@@ -14,7 +14,7 @@ RULES = judge.load_rules()
 
 
 def load(name):
-    return json.loads((ROOT / "data" / "ledger" / name).read_text(encoding="utf-8"))
+    return json.loads((ROOT / "tests" / "fixtures" / name).read_text(encoding="utf-8"))
 
 
 W1 = load("WL-0001.json")
